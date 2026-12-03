@@ -23,7 +23,7 @@ apiValidation { ignoredProjects.add("benchmark") }
 @Suppress("UnstableApiUsage")
 mavenPublishing {
   pomFromGradleProperties()
-  configure(KotlinMultiplatform(javadocJar = JavadocJar.Dokka("dokkaGenerate"), sourcesJar = true))
+  configure(KotlinMultiplatform(javadocJar = JavadocJar.Dokka("dokkaGenerate")))
 }
 
 spotless {
@@ -43,7 +43,7 @@ spotless {
 kotlin {
   explicitApi()
   jvm()
-  js(IR) {
+  js {
     nodejs {}
     browser {}
     compilerOptions { moduleKind.set(JsModuleKind.MODULE_UMD) }
