@@ -33,13 +33,53 @@ jobs:
         path: ~/.konan
         key: ${{ runner.os }}-gradle-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}
 
+    - name: Restore Gradle dependency cache
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/gradle-dependency-cache/modules-2
+        key: gradle-dependencies-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: |
+          gradle-dependencies-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}-
+
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
       with:
         gradle-home-cache-cleanup: true
+        gradle-home-cache-excludes: caches/modules-2
+        cache-read-only: ${{ github.event_name != 'push' || github.ref != 'refs/heads/develop' }}
         add-job-summary: always
         validate-wrappers: true
+
+    - name: Configure Gradle dependency cache
+      shell: bash
+      run: |
+        cache="$RUNNER_TEMP/gradle-dependency-cache"
+        if [ -d "$cache/modules-2" ]; then
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/develop ]; then
+            mkdir -p "$HOME/.gradle/caches"
+            cp -R "$cache/modules-2" "$HOME/.gradle/caches/"
+          else
+            echo "GRADLE_RO_DEP_CACHE=$cache" >> "$GITHUB_ENV"
+          fi
+        fi
 
     - name: Run unit tests
       shell: bash
       run: ./gradlew check -PenableNativeTargets --stacktrace
+
+    - name: Prepare Gradle dependency cache
+      if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+      shell: bash
+      run: |
+        cache="$RUNNER_TEMP/gradle-dependency-cache"
+        rm -rf "$cache/modules-2"
+        mkdir -p "$cache"
+        cp -R "$HOME/.gradle/caches/modules-2" "$cache/"
+        find "$cache/modules-2" -type f \( -name '*.lock' -o -name 'gc.properties' \) -delete
+
+    - name: Save Gradle dependency cache
+      if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/gradle-dependency-cache/modules-2
+        key: gradle-dependencies-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}-${{ github.run_id }}-${{ github.run_attempt }}
