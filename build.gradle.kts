@@ -50,14 +50,9 @@ kotlin {
   }
   if (providers.gradleProperty("enableNativeTargets").isPresent) {
     if (HostManager.hostIsMac) {
-      iosX64()
       iosArm64()
-      tvosX64()
       tvosArm64()
-      watchosX64()
-      watchosArm32()
       watchosArm64()
-      macosX64()
       macosArm64()
       iosSimulatorArm64()
       watchosSimulatorArm64()
