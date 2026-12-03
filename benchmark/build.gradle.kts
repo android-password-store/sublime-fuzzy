@@ -18,18 +18,18 @@ benchmark {
     register("js")
     register("jvm")
     if (providers.gradleProperty("enableNativeTargets").isPresent) {
-      register("native")
+      register("hostNative")
     }
   }
 }
 
 kotlin {
   jvm()
-  js(IR) { nodejs() }
+  js { nodejs() }
   if (providers.gradleProperty("enableNativeTargets").isPresent) {
-    if (HostManager.hostIsLinux) linuxX64("native") { configureTarget() }
-    if (HostManager.hostIsMingw) mingwX64("native") { configureTarget() }
-    if (HostManager.hostIsMac) macosArm64("native") { configureTarget() }
+    if (HostManager.hostIsLinux) linuxX64("hostNative") { configureTarget() }
+    if (HostManager.hostIsMingw) mingwX64("hostNative") { configureTarget() }
+    if (HostManager.hostIsMac) macosArm64("hostNative") { configureTarget() }
   }
 
   sourceSets["commonMain"].dependencies {

@@ -10,7 +10,7 @@ fun KotlinNativeTargetWithHostTests.configureTarget() = binaries {
 }
 
 kotlin {
-  js(IR) {
+  js {
     browser()
     nodejs()
     binaries.executable()
