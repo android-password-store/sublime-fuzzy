@@ -29,7 +29,7 @@ kotlin {
   if (providers.gradleProperty("enableNativeTargets").isPresent) {
     if (HostManager.hostIsLinux) linuxX64("native") { configureTarget() }
     if (HostManager.hostIsMingw) mingwX64("native") { configureTarget() }
-    if (HostManager.hostIsMac) macosX64("native") { configureTarget() }
+    if (HostManager.hostIsMac) macosArm64("native") { configureTarget() }
   }
 
   sourceSets["commonMain"].dependencies {
