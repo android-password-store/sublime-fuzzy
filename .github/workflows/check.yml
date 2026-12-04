@@ -73,8 +73,7 @@ jobs:
         cache="$RUNNER_TEMP/gradle-dependency-cache"
         rm -rf "$cache/modules-2"
         mkdir -p "$cache"
-        cp -R "$GRADLE_USER_HOME/caches/modules-2" "$cache/"
-        find "$cache/modules-2" -type f \( -name '*.lock' -o -name 'gc.properties' \) -delete
+        tar --exclude='*.lock' --exclude='gc.properties' -C "$GRADLE_USER_HOME/caches" -cf - modules-2 | tar -C "$cache" -xf -
 
     - name: Save Gradle dependency cache
       if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
