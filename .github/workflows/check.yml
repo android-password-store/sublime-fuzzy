@@ -56,8 +56,8 @@ jobs:
         cache="$RUNNER_TEMP/gradle-dependency-cache"
         if [ -d "$cache/modules-2" ]; then
           if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/develop ]; then
-            mkdir -p "$HOME/.gradle/caches"
-            cp -R "$cache/modules-2" "$HOME/.gradle/caches/"
+            mkdir -p "$GRADLE_USER_HOME/caches"
+            cp -R "$cache/modules-2" "$GRADLE_USER_HOME/caches/"
           else
             echo "GRADLE_RO_DEP_CACHE=$cache" >> "$GITHUB_ENV"
           fi
@@ -74,7 +74,7 @@ jobs:
         cache="$RUNNER_TEMP/gradle-dependency-cache"
         rm -rf "$cache/modules-2"
         mkdir -p "$cache"
-        cp -R "$HOME/.gradle/caches/modules-2" "$cache/"
+        cp -R "$GRADLE_USER_HOME/caches/modules-2" "$cache/"
         find "$cache/modules-2" -type f \( -name '*.lock' -o -name 'gc.properties' \) -delete
 
     - name: Save Gradle dependency cache
