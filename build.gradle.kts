@@ -64,8 +64,6 @@ kotlin {
     if (HostManager.hostIsLinux || HostManager.hostIsMac) {
       linuxX64()
     }
-    androidNativeArm32()
-    androidNativeArm64()
   }
 
   sourceSets { getByName("commonTest") { dependencies { implementation(libs.kotlin.test.core) } } }
